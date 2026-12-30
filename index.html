@@ -91,6 +91,12 @@ select,.chip{font:16px "PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Mi
 .prog{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
 .prog i{display:block;height:100%;background:var(--grass);width:0;transition:width .3s}
 .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.homo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 22px;border:4px solid var(--red);border-radius:14px;background:var(--card);min-width:min(240px,62vw)}
+.hq{font:min(64px,16vw)/1.15 "KeBen Kai",KaiTi,STKaiti,"Kaiti SC","楷体","Noto Serif CJK SC",serif;white-space:nowrap}
+.hpy{font:600 22px Helvetica,Roboto,Arial,sans-serif;color:var(--red)}
+.prd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prd b{color:var(--red);font:600 18px Helvetica,Roboto,Arial,sans-serif}
+.pq{color:var(--red);font-style:normal;text-decoration:underline;text-underline-offset:6px}
+.hsay{font-size:15px;padding:6px 12px}
 .qlabel{font:400 20px "Yuanti SC","PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;color:var(--soft);text-align:center}
 .tzg{position:relative;width:min(240px,62vw);aspect-ratio:1;border:4px solid var(--red);background:var(--card);display:grid;place-items:center}
 .tzg::before,.tzg::after{content:"";position:absolute;border:0 dashed var(--red);opacity:.55}
@@ -168,7 +174,7 @@ select,.chip{font:16px "PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Mi
           <option value="write" id="oWrite">只练写字表</option>
         </select>
         <select id="size" aria-label="每轮张数"><option value="10">每轮 10 张</option><option value="20">每轮 20 张</option><option value="25">每轮 25 张</option><option value="30">每轮 30 张</option></select>
-        <button class="chip" id="newRound" type="button">换一轮</button>
+        <button class="chip" id="homoRound" type="button">同音字</button><button class="chip" id="polyRound" type="button">多音字</button><button class="chip" id="simRound" type="button">形近字</button><button class="chip" id="newRound" type="button">换一轮</button>
       </div>
       <div class="prog"><i id="progBar"></i></div>
       <div id="stage" class="stage"></div>
@@ -194,13 +200,67 @@ select,.chip{font:16px "PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Mi
 
 <script>
 {
-const RAW=[["第1组", "原yuán 桥qiáo 蓝lán 冰bīng 冷lěng 积jī 夜yè 晚wǎn 流liú 柳liǔ"], ["第2组", "叔shū 姐jiě 妹mèi 从cóng 学xué 校xiào 打dǎ 昨zuó 树shù 菜cài"], ["第3组", "众zhòng 拼pīn 音yīn 皮pí 球qiú 戏xì 鸡jī 鸭yā 谁shéi 短duǎn"], ["第4组", "莲lián 最zuì 问wèn 就jiù 内nèi 方fāng 向xiàng 许xǔ 参cān 加jiā"], ["第5组", "影yǐng 法fǎ 喝hē 见jiàn 贝bèi 闪shǎn 办bàn 森sēn 林lín 弯wān"], ["第6组", "能néng 鸦yā 半bàn 前qián 做zuò 医yī 院yuàn 进jìn 外wài 到dào"], ["第7组", "处chù 绿lǜ 旅lǚ 期qī 船chuán 声shēng 句jù 常cháng 清qīng 看kàn"], ["第8组", "着zhe 彩cǎi 字zì 语yǔ 空kōng 起qǐ 桃táo 师shī 宝bǎo 笔bǐ"], ["第9组", "回huí 答dá 歌gē 站zhàn 词cí 元yuán 读dú 条tiáo 包bāo 作zuò"], ["第10组", "业yè 更gèng 升shēng 国guó 旗qí 课kè"]];
-const WORDS={"原yuán": ["原来", "草原", "平原"], "桥qiáo": ["大桥", "小桥", "桥梁"], "蓝lán": ["蓝天", "蓝色", "天蓝"], "冰bīng": ["冰块", "冰雪", "滑冰"], "冷lěng": ["寒冷", "冷水", "很冷"], "积jī": ["积木", "积雪", "面积"], "夜yè": ["夜晚", "夜里", "半夜"], "晚wǎn": ["晚上", "晚安", "今晚"], "流liú": ["流水", "河流", "流动"], "柳liǔ": ["柳树", "柳条", "杨柳"], "叔shū": ["叔叔", "大叔"], "姐jiě": ["姐姐", "大姐", "姐妹"], "妹mèi": ["妹妹", "姐妹", "小妹"], "从cóng": ["从前", "从来", "自从"], "学xué": ["学校", "学生", "上学"], "校xiào": ["学校", "校园", "校门"], "打dǎ": ["打球", "打开", "打水"], "昨zuó": ["昨天", "昨晚", "昨日"], "树shù": ["大树", "树叶", "树林"], "菜cài": ["青菜", "白菜", "菜园"], "众zhòng": ["大众", "观众", "众人"], "拼pīn": ["拼音", "拼图", "拼写"], "音yīn": ["声音", "拼音", "音乐"], "皮pí": ["皮球", "树皮", "调皮"], "球qiú": ["皮球", "足球", "地球"], "戏xì": ["游戏", "马戏", "看戏"], "鸡jī": ["小鸡", "公鸡", "母鸡"], "鸭yā": ["小鸭", "鸭子", "鸭蛋"], "谁shéi": ["是谁", "谁的"], "短duǎn": ["长短", "短发", "短裤"], "莲lián": ["莲花", "莲叶", "莲子"], "最zuì": ["最好", "最大", "最后"], "问wèn": ["问好", "问题", "请问"], "就jiù": ["就是", "就要", "成就"], "内nèi": ["内外", "内心", "室内"], "方fāng": ["方向", "方法", "地方"], "向xiàng": ["方向", "向前", "向上"], "许xǔ": ["许多", "也许", "许愿"], "参cān": ["参加", "参观"], "加jiā": ["加法", "参加", "增加"], "影yǐng": ["影子", "电影", "人影"], "法fǎ": ["方法", "办法", "加法"], "喝hē": ["喝水", "喝茶"], "见jiàn": ["再见", "看见", "见面"], "贝bèi": ["宝贝", "贝壳"], "闪shǎn": ["闪电", "闪光", "一闪"], "办bàn": ["办法", "办事", "怎么办"], "森sēn": ["森林"], "林lín": ["树林", "森林", "竹林"], "弯wān": ["弯弯", "弯曲", "弯腰"], "能néng": ["能够", "能力", "可能"], "鸦yā": ["乌鸦"], "半bàn": ["一半", "半天", "半夜"], "前qián": ["前面", "前进", "以前"], "做zuò": ["做事", "做饭", "做梦"], "医yī": ["医生", "医院"], "院yuàn": ["医院", "院子", "学院"], "进jìn": ["进来", "前进", "进门"], "外wài": ["外面", "内外", "外婆"], "到dào": ["到处", "到达", "看到"], "处chù": ["到处", "处处"], "绿lǜ": ["绿色", "绿叶", "绿草"], "旅lǚ": ["旅行", "旅客", "旅游"], "期qī": ["星期", "期末", "学期"], "船chuán": ["小船", "轮船", "船长"], "声shēng": ["声音", "大声", "歌声"], "句jù": ["句子", "诗句", "句号"], "常cháng": ["常常", "经常", "平常"], "清qīng": ["清水", "清楚", "清晨"], "看kàn": ["看书", "看见", "好看"], "着zhe": ["看着", "走着", "唱着"], "彩cǎi": ["彩色", "彩虹", "色彩"], "字zì": ["写字", "汉字", "名字"], "语yǔ": ["语文", "词语", "汉语"], "空kōng": ["天空", "空气"], "起qǐ": ["起来", "一起", "起床"], "桃táo": ["桃花", "桃子", "桃树"], "师shī": ["老师", "师生"], "宝bǎo": ["宝贝", "宝石", "宝宝"], "笔bǐ": ["铅笔", "毛笔", "笔画"], "回huí": ["回家", "回来", "回答"], "答dá": ["回答", "答对"], "歌gē": ["唱歌", "歌声", "儿歌"], "站zhàn": ["车站", "站立", "站好"], "词cí": ["词语", "组词", "生词"], "元yuán": ["元旦", "一元", "元宵"], "读dú": ["读书", "朗读", "读音"], "条tiáo": ["面条", "一条", "柳条"], "包bāo": ["书包", "面包", "包子"], "作zuò": ["作业", "工作", "作文"], "业yè": ["作业", "毕业"], "更gèng": ["更好", "更加"], "升shēng": ["上升", "升旗", "升起"], "国guó": ["中国", "国旗", "国家"], "旗qí": ["国旗", "红旗", "升旗"], "课kè": ["上课", "下课", "课本"]};
+const RAW=[["", "原yuán 桥qiáo 蓝lán 冰bīng 冷lěng 积jī 夜yè 晚wǎn 流liú 柳liǔ 叔shū 姐jiě 妹mèi 从cóng 学xué 校xiào 打dǎ 昨zuó 树shù 菜cài 众zhòng 拼pīn 音yīn 皮pí 球qiú 戏xì 鸡jī 鸭yā 谁shéi 短duǎn 莲lián 最zuì 问wèn 就jiù 内nèi 方fāng 向xiàng 许xǔ 参cān 加jiā 影yǐng 法fǎ 喝hē 见jiàn 贝bèi 闪shǎn 办bàn 森sēn 林lín 弯wān 能néng 鸦yā 半bàn 前qián 做zuò 医yī 院yuàn 进jìn 外wài 到dào 处chù 绿lǜ 旅lǚ 期qī 船chuán 声shēng 句jù 常cháng 清qīng 看kàn 着zhe 彩cǎi 字zì 语yǔ 空kōng 起qǐ 桃táo 师shī 宝bǎo 笔bǐ 回huí 答dá 歌gē 站zhàn 词cí 元yuán 读dú 条tiáo 包bāo 作zuò 业yè 更gèng 升shēng 国guó 旗qí 课kè 生shēng 长cháng 数shù 少shǎo 地dì 采cǎi 叶yè 青qīng"]];
+const WORDS={"原yuán": ["原来", "草原", "平原"], "桥qiáo": ["大桥", "小桥", "桥梁"], "蓝lán": ["蓝天", "蓝色", "天蓝"], "冰bīng": ["冰块", "冰雪", "滑冰"], "冷lěng": ["寒冷", "冷水", "很冷"], "积jī": ["积木", "积雪", "面积"], "夜yè": ["夜晚", "夜里", "半夜"], "晚wǎn": ["晚上", "晚安", "今晚"], "流liú": ["流水", "河流", "流动"], "柳liǔ": ["柳树", "柳条", "杨柳"], "叔shū": ["叔叔", "大叔"], "姐jiě": ["姐姐", "大姐", "姐妹"], "妹mèi": ["妹妹", "姐妹", "小妹"], "从cóng": ["从前", "从来", "自从"], "学xué": ["学校", "学生", "上学"], "校xiào": ["学校", "校园", "校门"], "打dǎ": ["打球", "打开", "打水"], "昨zuó": ["昨天", "昨晚", "昨日"], "树shù": ["大树", "树叶", "树林"], "菜cài": ["青菜", "白菜", "菜园"], "众zhòng": ["大众", "观众", "众人"], "拼pīn": ["拼音", "拼图", "拼写"], "音yīn": ["声音", "拼音", "音乐"], "皮pí": ["皮球", "树皮", "调皮"], "球qiú": ["皮球", "足球", "地球"], "戏xì": ["游戏", "马戏", "看戏"], "鸡jī": ["小鸡", "公鸡", "母鸡"], "鸭yā": ["小鸭", "鸭子", "鸭蛋"], "谁shéi": ["是谁", "谁的"], "短duǎn": ["长短", "短发", "短裤"], "莲lián": ["莲花", "莲叶", "莲子"], "最zuì": ["最好", "最大", "最后"], "问wèn": ["问好", "问题", "请问"], "就jiù": ["就是", "就要", "成就"], "内nèi": ["内外", "内心", "室内"], "方fāng": ["方向", "方法", "地方"], "向xiàng": ["方向", "向前", "向上"], "许xǔ": ["许多", "也许", "许愿"], "参cān": ["参加", "参观"], "加jiā": ["加法", "参加", "增加"], "影yǐng": ["影子", "电影", "人影"], "法fǎ": ["方法", "办法", "加法"], "喝hē": ["喝水", "喝茶"], "见jiàn": ["再见", "看见", "见面"], "贝bèi": ["宝贝", "贝壳"], "闪shǎn": ["闪电", "闪光", "一闪"], "办bàn": ["办法", "办事", "怎么办"], "森sēn": ["森林"], "林lín": ["树林", "森林", "竹林"], "弯wān": ["弯弯", "弯曲", "弯腰"], "能néng": ["能够", "能力", "可能"], "鸦yā": ["乌鸦"], "半bàn": ["一半", "半天", "半夜"], "前qián": ["前面", "前进", "以前"], "做zuò": ["做事", "做饭", "做梦"], "医yī": ["医生", "医院"], "院yuàn": ["医院", "院子", "学院"], "进jìn": ["进来", "前进", "进门"], "外wài": ["外面", "内外", "外婆"], "到dào": ["到处", "到达", "看到"], "处chù": ["到处", "处处"], "绿lǜ": ["绿色", "绿叶", "绿草"], "旅lǚ": ["旅行", "旅客", "旅游"], "期qī": ["星期", "期末", "学期"], "船chuán": ["小船", "轮船", "船长"], "声shēng": ["声音", "大声", "歌声"], "句jù": ["句子", "诗句", "句号"], "常cháng": ["常常", "经常", "平常"], "清qīng": ["清水", "清楚", "清晨"], "看kàn": ["看书", "看见", "好看"], "着zhe": ["看着", "走着", "唱着"], "彩cǎi": ["彩色", "彩虹", "色彩"], "字zì": ["写字", "汉字", "名字"], "语yǔ": ["语文", "词语", "汉语"], "空kōng": ["天空", "空气"], "起qǐ": ["起来", "一起", "起床"], "桃táo": ["桃花", "桃子", "桃树"], "师shī": ["老师", "师生"], "宝bǎo": ["宝贝", "宝石", "宝宝"], "笔bǐ": ["铅笔", "毛笔", "笔画"], "回huí": ["回家", "回来", "回答"], "答dá": ["回答", "答对"], "歌gē": ["唱歌", "歌声", "儿歌"], "站zhàn": ["车站", "站立", "站好"], "词cí": ["词语", "组词", "生词"], "元yuán": ["元旦", "一元", "元宵"], "读dú": ["读书", "朗读", "读音"], "条tiáo": ["面条", "一条", "柳条"], "包bāo": ["书包", "面包", "包子"], "作zuò": ["作业", "工作", "作文"], "业yè": ["作业", "毕业"], "更gèng": ["更好", "更加"], "升shēng": ["上升", "升旗", "升起"], "国guó": ["中国", "国旗", "国家"], "旗qí": ["国旗", "红旗", "升旗"], "课kè": ["上课", "下课", "课本"], "生shēng": ["学生", "生日", "医生"], "长cháng": ["长短", "长大", "校长"], "数shù": ["数学", "数字", "数一数"], "少shǎo": ["多少", "很少", "少年"], "地dì": ["土地", "地方", "慢慢地"], "采cǎi": ["采花", "采果子", "采莲"], "叶yè": ["树叶", "叶子", "绿叶"], "青qīng": ["青草", "青蛙", "青菜"]};
 const SENT={};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const WRITE=new Set();
 const CARDS=[];const UNITS=RAW.map(([name,s])=>{const ids=s.split(" ").map(t=>{const c=t[0],py=t.slice(1),id=c+py;const w=false;CARDS.push({id,c,py,unit:name,w});return id});return{name,ids}});
 const BYID=Object.fromEntries(CARDS.map(x=>[x.id,x]));
+const HOMO={
+"青":{q:"（ ）草",py:"qīng cǎo",o:["青","清","晴"]},
+"采":{q:"（ ）花",py:"cǎi huā",o:["采","彩","菜"]},
+"长":{q:"（ ）短",py:"cháng duǎn",o:["长","常","场"]},
+"叶":{q:"树（ ）",py:"shù yè",o:["叶","业","夜"]},
+"积":{q:"（ ）木",py:"jī mù",o:["积","鸡","机"]},
+"鸡":{q:"小（ ）",py:"xiǎo jī",o:["鸡","积","机"]},
+"鸭":{q:"小（ ）",py:"xiǎo yā",o:["鸭","鸦","牙"]},
+"鸦":{q:"乌（ ）",py:"wū yā",o:["鸦","鸭","牙"]},
+"原":{q:"草（ ）",py:"cǎo yuán",o:["原","元","园"]},
+"元":{q:"（ ）旦",py:"yuán dàn",o:["元","原","园"]},
+"声":{q:"歌（ ）",py:"gē shēng",o:["声","升","生"]},
+"生":{q:"学（ ）",py:"xué shēng",o:["生","声","升"]},
+"升":{q:"（ ）旗",py:"shēng qí",o:["升","声","生"]},
+"做":{q:"（ ）饭",py:"zuò fàn",o:["做","作","坐"]},
+"作":{q:"工（ ）",py:"gōng zuò",o:["作","做","坐"]},
+"半":{q:"一（ ）",py:"yí bàn",o:["半","办","伴"]},
+"办":{q:"（ ）法",py:"bàn fǎ",o:["办","半","伴"]},
+"业":{q:"作（ ）",py:"zuò yè",o:["业","夜","叶"]},
+"夜":{q:"半（ ）",py:"bàn yè",o:["夜","业","叶"]},
+"清":{q:"（ ）水",py:"qīng shuǐ",o:["清","青","晴"]},
+"期":{q:"星（ ）",py:"xīng qī",o:["期","七","旗"]},
+"旗":{q:"国（ ）",py:"guó qí",o:["旗","期","棋"]},
+"彩":{q:"（ ）色",py:"cǎi sè",o:["彩","菜","采"]},
+"菜":{q:"青（ ）",py:"qīng cài",o:["菜","彩","采"]},
+"流":{q:"河（ ）",py:"hé liú",o:["流","柳","留"]},
+"柳":{q:"（ ）树",py:"liǔ shù",o:["柳","流","留"]},
+"见":{q:"看（ ）",py:"kàn jiàn",o:["见","件","建"]},
+"向":{q:"方（ ）",py:"fāng xiàng",o:["向","像","象"]},
+"院":{q:"医（ ）",py:"yī yuàn",o:["院","愿","远"]},
+"林":{q:"树（ ）",py:"shù lín",o:["林","临","邻"]},
+"旅":{q:"（ ）行",py:"lǚ xíng",o:["旅","绿","律"]},
+"绿":{q:"（ ）色",py:"lǜ sè",o:["绿","旅","律"]},
+"常":{q:"（ ）常",py:"cháng cháng",o:["常","长","场"]},
+"笔":{q:"铅（ ）",py:"qiān bǐ",o:["笔","比","必"]},
+"课":{q:"上（ ）",py:"shàng kè",o:["课","客","刻"]}
+};
+let homoOnly=false;
+const POLYQ={
+"长":{r:["cháng","zhǎng"],w:[["长短","cháng"],["长大","zhǎng"],["很长","cháng"],["校长","zhǎng"]]},
+"数":{r:["shù","shǔ"],w:[["数学","shù"],["数一数","shǔ"],["数字","shù"],["数星星","shǔ"]]},
+"少":{r:["shǎo","shào"],w:[["多少","shǎo"],["少年","shào"],["很少","shǎo"],["少先队","shào"]]},
+"地":{r:["dì","de"],w:[["土地","dì"],["慢慢地","de"],["地方","dì"],["高兴地","de"]]},
+"着":{r:["zhe","zháo"],w:[["看着","zhe"],["睡着","zháo"],["走着","zhe"],["着急","zháo"]]},
+"处":{r:["chù","chǔ"],w:[["到处","chù"],["相处","chǔ"],["处处","chù"]]},
+"空":{r:["kōng","kòng"],w:[["天空","kōng"],["有空","kòng"],["空气","kōng"],["空地","kòng"]]},
+"答":{r:["dá","dā"],w:[["回答","dá"],["答应","dā"],["答对","dá"]]},
+"更":{r:["gèng","gēng"],w:[["更好","gèng"],["三更","gēng"],["更加","gèng"]]}
+};
+let polyOnly=false,PQ=null;
+const SIMQ={"青":{q:"（ ）蛙",py:"qīng wā",o:["青","清","请"]},"见":{q:"看（ ）",py:"kàn jiàn",o:["见", "贝"]},"贝":{q:"宝（ ）",py:"bǎo bèi",o:["贝", "见"]},"看":{q:"（ ）书",py:"kàn shū",o:["看", "着"]},"着":{q:"看（ ）",py:"kàn zhe",o:["着", "看"]},"森":{q:"（ ）林",py:"sēn lín",o:["森", "林"]},"林":{q:"树（ ）",py:"shù lín",o:["林", "森"]},"鸡":{q:"小（ ）",py:"xiǎo jī",o:["鸡", "鸭", "鸦"]},"鸭":{q:"小（ ）",py:"xiǎo yā",o:["鸭", "鸡", "鸟"]},"鸦":{q:"乌（ ）",py:"wū yā",o:["鸦", "鸡", "鸟"]},"处":{q:"到（ ）",py:"dào chù",o:["处", "外"]},"外":{q:"（ ）面",py:"wài miàn",o:["外", "处"]},"冰":{q:"（ ）块",py:"bīng kuài",o:["冰", "冷", "水"]},"冷":{q:"寒（ ）",py:"hán lěng",o:["冷", "冰", "今"]},"期":{q:"星（ ）",py:"xīng qī",o:["期", "旗"]},"旗":{q:"国（ ）",py:"guó qí",o:["旗", "期"]},"作":{q:"（ ）业",py:"zuò yè",o:["作", "做", "昨"]},"做":{q:"（ ）饭",py:"zuò fàn",o:["做", "作", "昨"]},"昨":{q:"（ ）天",py:"zuó tiān",o:["昨", "作", "做"]},"彩":{q:"（ ）色",py:"cǎi sè",o:["彩", "采", "菜"]},"采":{q:"（ ）花",py:"cǎi huā",o:["采", "彩", "菜"]},"菜":{q:"青（ ）",py:"qīng cài",o:["菜", "采", "彩"]},"清":{q:"（ ）水",py:"qīng shuǐ",o:["清", "请", "情"]},"晚":{q:"（ ）上",py:"wǎn shang",o:["晚", "免"]},"院":{q:"医（ ）",py:"yī yuàn",o:["院", "完"]},"课":{q:"上（ ）",py:"shàng kè",o:["课", "果", "棵"]},"读":{q:"（ ）书",py:"dú shū",o:["读", "卖"]},"少":{q:"多（ ）",py:"duō shǎo",o:["少", "小"]},"地":{q:"土（ ）",py:"tǔ dì",o:["地", "他", "也"]},"生":{q:"医（ ）",py:"yī shēng",o:["生", "牛"]},"拼":{q:"（ ）音",py:"pīn yīn",o:["拼", "饼"]},"包":{q:"书（ ）",py:"shū bāo",o:["包", "抱", "跑"]},"字":{q:"写（ ）",py:"xiě zì",o:["字", "子"]},"问":{q:"请（ ）",py:"qǐng wèn",o:["问", "间", "门"]},"师":{q:"老（ ）",py:"lǎo shī",o:["师", "帅"]},"旅":{q:"（ ）行",py:"lǚ xíng",o:["旅", "族"]},"半":{q:"一（ ）",py:"yí bàn",o:["半", "伴"]},"叶":{q:"树（ ）",py:"shù yè",o:["叶", "古"]},"条":{q:"面（ ）",py:"miàn tiáo",o:["条", "杀"]}};
+let simOnly=false;
+
+
 const GAP=[0,1,2,4,7,15];const DAY=864e5;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 let st={p:{},stars:0,day:today(),scope:"all",size:20};
@@ -211,9 +271,12 @@ const wordsHtml=card=>`<div class="words">${(WORDS[card.id]||[]).map(w=>`<button
 const pool=()=>CARDS.filter(x=>st.scope==="all"||x.w);
 const $=id=>document.getElementById(id);
 let queue=[],pos=0,total=0,mode=0,busy=false,pinned=null;
-function buildRound(){const now=Date.now();const P=pool();const due=P.filter(x=>st.p[x.id]&&st.p[x.id].due<=now&&st.p[x.id].b<5).sort((a,b)=>st.p[a.id].due-st.p[b.id].due);const fresh=shuffle(P.filter(x=>!st.p[x.id]));const N=+st.size||20;let q=due.slice(0,N);for(const x of fresh){if(q.length>=N)break;q.push(x)}if(q.length<N){const rest=P.filter(x=>!q.includes(x)).sort((a,b)=>lv(a.id)-lv(b.id)||Math.random()-.5);q=q.concat(rest.slice(0,N-q.length))}queue=shuffle(q).map(x=>x.id);pos=0;total=queue.length;render()}
+function buildPoly(){simOnly=false;polyOnly=true;homoOnly=false;const ids=CARDS.filter(x=>POLYQ[x.c]).map(x=>x.id);let q=[];while(q.length<(+st.size||20))q=q.concat(shuffle(ids));queue=q.slice(0,Math.min(+st.size||20,ids.length*2));pos=0;total=queue.length;render()}
+function buildSim(){simOnly=true;homoOnly=false;polyOnly=false;const ids=CARDS.filter(x=>SIMQ[x.c]).map(x=>x.id);queue=shuffle(ids).slice(0,Math.min(ids.length,+st.size||20));pos=0;total=queue.length;render()}
+function buildHomo(){simOnly=false;homoOnly=true;polyOnly=false;const ids=CARDS.filter(x=>HOMO[x.c]).map(x=>x.id);queue=shuffle(ids).slice(0,Math.min(ids.length,+st.size||20));pos=0;total=queue.length;render()}
+function buildRound(){simOnly=false;homoOnly=false;polyOnly=false;const now=Date.now();const P=pool();const due=P.filter(x=>st.p[x.id]&&st.p[x.id].due<=now&&st.p[x.id].b<5).sort((a,b)=>st.p[a.id].due-st.p[b.id].due);const fresh=shuffle(P.filter(x=>!st.p[x.id]));const N=+st.size||20;let q=due.slice(0,N);for(const x of fresh){if(q.length>=N)break;q.push(x)}if(q.length<N){const rest=P.filter(x=>!q.includes(x)).sort((a,b)=>lv(a.id)-lv(b.id)||Math.random()-.5);q=q.concat(rest.slice(0,N-q.length))}queue=shuffle(q).map(x=>x.id);pos=0;total=queue.length;render()}
 function pick(arr,n,not){const out=[];const a=arr.filter(x=>!not(x)).sort(()=>Math.random()-.5);for(const x of a){if(out.length>=n)break;out.push(x)}return out}
-const POLY=new Set(["着","校","处","更","空","参","好","答","喝","作","业"]);
+const POLY=new Set(["着","校","处","更","空","参","好","答","喝","作","业","长","数","少","地"]);
 const NON_MANDARIN=/(zh[-_](TW|HK|MO)|yue|hant|cantonese|粤|台|香港|Mei-?Jia|美佳|Sin-?ji|善怡|Han-?han)/i;
 const PREFERRED=/(Ting-?ting|婷婷|Li-?li|莉莉|Yu-?shu|语舒|Ya-?ling|雅玲|Xiaoxiao|晓晓|Yunxi|云希)/i;
 let zhVoice=null;
@@ -227,28 +290,31 @@ let AC=null;function tone(f,st0,d,type){try{AC=AC||new (window.AudioContext||win
 const ding=()=>{tone(880,0,.15);tone(1320,.1,.25)},boo=()=>tone(220,0,.25,"triangle");
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function render(){stats();garden();const stage=$("stage");$("progBar").style.width=(total?pos/total*100:0)+"%";
- if(pos>=queue.length){stage.innerHTML=`<div class="done"><div class="flower" style="color:var(--sun)">★</div><h2>这一轮完成啦！</h2><p class="sub">今天已经得到 ${st.stars} 颗星星。明天再来，花园会长得更好。</p><button class="go" id="again" type="button">再来一轮</button></div>`;$("again").onclick=buildRound;return}
- const card=BYID[queue[pos]];mode=(pos+(lv(card.id)>=2?1:0))%2;busy=false;
+ if(pos>=queue.length){stage.innerHTML=`<div class="done"><div class="flower" style="color:var(--sun)">★</div><h2>这一轮完成啦！</h2><p class="sub">今天已经得到 ${st.stars} 颗星星。明天再来，花园会长得更好。</p><button class="go" id="again" type="button">再来一轮</button></div>`;$("again").onclick=simOnly?buildSim:polyOnly?buildPoly:homoOnly?buildHomo:buildRound;return}
+ const card=BYID[queue[pos]];mode=(pos+(lv(card.id)>=2?1:0))%2;const SI=SIMQ[card.c];const PI=POLYQ[card.c];const learned=lv(card.id)>=1,free=!polyOnly&&!homoOnly&&!simOnly;let H=HOMO[card.c];if(polyOnly&&PI)mode=3;else if(simOnly&&SI)mode=4;else if(homoOnly&&H)mode=2;else if(free&&learned&&SI&&pos%3===0)mode=4;else if(free&&learned&&PI&&pos%3===1)mode=3;else if(free&&learned&&H&&pos%3===2)mode=2;if(mode===4)H=SI;
+ if(mode===3){const it=PI.w[Math.floor(Math.random()*PI.w.length)];PQ={w:it[0],py:it[1],r:PI.r}}busy=false;
  const unitCards=CARDS.filter(x=>x.unit===card.unit);
  let opts;
  if(mode===0){const seen=new Set([card.py]);opts=[card.py];for(const x of pick(unitCards.concat(CARDS),20,x=>x.c===card.c)){if(opts.length>=4)break;if(!seen.has(x.py)){seen.add(x.py);opts.push(x.py)}}}
  else{const seen=new Set([card.c]);opts=[card.c];for(const x of pick(unitCards.concat(CARDS),20,x=>x.py===card.py||x.c===card.c)){if(opts.length>=4)break;if(!seen.has(x.c)){seen.add(x.c);opts.push(x.c)}}}
+ if(mode===2||mode===4)opts=H.o.slice();if(mode===3)opts=PQ.r.slice();
  opts.sort(()=>Math.random()-.5);
  const isNew=!st.p[card.id];
- stage.innerHTML=`<div class="qlabel">${mode===0?"这个字怎么读？":"看拼音，选出这个字"}</div>
-  <div class="tzg">${isNew?'<span class="tag">新字</span>':card.w?'<span class="tag">要会写</span>':''}<span class="big${mode?" py":""}">${esc(mode===0?card.c:card.py)}</span></div>
+ stage.innerHTML=`<div class="qlabel">${mode===3?"多音字：红色的字在这里读什么？":mode===4?"形近字：长得像，选出正确的字":mode===2?"同音字：选出正确的字":mode===0?"这个字怎么读？":"看拼音，选出这个字"}</div>
+  ${mode===3?`<div class="homo"><span class="hq">${esc(PQ.w).split(esc(card.c)).join(`<em class="pq">${esc(card.c)}</em>`)}</span></div>`:mode===2||mode===4?`<div class="homo"><span class="hq">${esc(H.q)}</span><span class="hpy">${esc(H.py)}</span><button class="chip hsay" id="hsay" type="button">🔊 听一听</button></div>`:`<div class="tzg">${isNew?'<span class="tag">新字</span>':card.w?'<span class="tag">要会写</span>':''}<span class="big${mode?" py":""}">${esc(mode===0?card.c:card.py)}</span></div>`}
   <button class="say" id="say" type="button" hidden>读给我听</button>
-  <div class="opts">${opts.map(o=>`<button class="opt${mode?" ch":""}" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+  <div class="opts">${opts.map(o=>`<button class="opt${mode&&mode!==3?" ch":""}" type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
   <div class="fb" id="fb">${esc(card.unit)}</div><button class="chip skip" id="skipM" type="button">这个字已记牢，跳过</button>`;
+ if(mode===2||mode===4){const hw=H.q.replace("（ ）",card.c);$("hsay").onclick=()=>speak(hw);if(mode===2)setTimeout(()=>speak(hw),250)}
  $("say").onclick=()=>speak(POLY.has(card.c)?(WORDS[card.id]||[card.c])[0]:card.c);
  
  $("skipM").onclick=()=>{markKnown(card.id,true);queue=queue.filter((id,i)=>i<=pos||id!==card.id);total=queue.length;pos++;render()};
  stage.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b,card));}
-function answer(btn,card){if(busy)return;busy=true;const right=mode===0?card.py:card.c;const ok=btn.dataset.v===right;const r=st.p[card.id]||{b:0,due:0};
- if(ok){r.b=Math.min(5,r.b+1);r.due=Date.now()+GAP[r.b]*DAY;st.stars++;ding();btn.classList.add("ok");$("fb").innerHTML=["真棒！","太好了！","答对啦！","你真行！"][Math.floor(Math.random()*4)]+` ${esc(card.c)} 读 <span class="pyf">${esc(card.py)}</span> ★`}
- else{r.b=0;r.due=Date.now();boo();btn.classList.add("no");document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.v===right)b.classList.add("ok")});$("fb").innerHTML=`是“${esc(card.c)}”，读 <span class="pyf">${esc(card.py)}</span>。待会儿再考你一次`;queue.splice(Math.min(queue.length,pos+4),0,card.id);total=queue.length}
+function answer(btn,card){if(busy)return;busy=true;const right=mode===3?PQ.py:mode===0?card.py:card.c;const pyx=mode===3?PQ.py:card.py,wx=mode===3?`“${esc(PQ.w)}”里的`:"";const ok=btn.dataset.v===right;const r=st.p[card.id]||{b:0,due:0};
+ if(ok){r.b=Math.min(5,r.b+1);r.due=Date.now()+GAP[r.b]*DAY;st.stars++;ding();btn.classList.add("ok");$("fb").innerHTML=["真棒！","太好了！","答对啦！","你真行！"][Math.floor(Math.random()*4)]+` ${wx}${esc(card.c)} 读 <span class="pyf">${esc(pyx)}</span> ★`}
+ else{r.b=0;r.due=Date.now();boo();btn.classList.add("no");document.querySelectorAll(".opt").forEach(b=>{if(b.dataset.v===right)b.classList.add("ok")});$("fb").innerHTML=mode===3?`${wx}“${esc(card.c)}”读 <span class="pyf">${esc(pyx)}</span>。待会儿再考你一次`:`是“${esc(card.c)}”，读 <span class="pyf">${esc(card.py)}</span>。待会儿再考你一次`;queue.splice(Math.min(queue.length,pos+4),0,card.id);total=queue.length}
  st.p[card.id]=r;save();stats();garden();
- $("fb").insertAdjacentHTML("afterend",wordsHtml(card));const ws=WORDS[card.id]||[];speak(sayCard(card));
+ $("fb").insertAdjacentHTML("afterend",mode===3?`<div class="words">${PQ.r.map(r=>`<span class="prd"><b>${esc(r)}</b> ${POLYQ[card.c].w.filter(x=>x[1]===r).map(x=>`<button class="word" type="button" data-w="${esc(x[0])}">${esc(x[0]).split(esc(card.c)).join(`<em>${esc(card.c)}</em>`)}</button>`).join("")}</span>`).join("")}</div><button class="go next" id="next" type="button">下一个</button>`:wordsHtml(card));const ws=WORDS[card.id]||[];speak(mode===3?PQ.w:sayCard(card));
  document.querySelectorAll(".word,.sent").forEach(b=>b.onclick=()=>speak(b.dataset.w));
  const nx=$("next");$("say").hidden=false;const sk=$("skipM");if(sk)sk.remove();nx.onclick=()=>{pos++;render()};nx.focus()}
 let marking=false;
@@ -256,9 +322,9 @@ function markKnown(id,on){if(on)st.p[id]={b:5,due:Date.now()+GAP[5]*DAY};else de
 function setMarking(on){marking=on;const m=$("markMode");m.setAttribute("aria-pressed",on);m.textContent=on?"完成":"标记记牢";$("markHint").hidden=!on;$("garden").classList.toggle("marking",on)}
 function stats(){const now=Date.now();const P=pool();$("sStar").textContent=st.stars;$("sDue").textContent=P.filter(x=>st.p[x.id]&&st.p[x.id].due<=now&&st.p[x.id].b<5).length;$("sMaster").textContent=P.filter(x=>lv(x.id)>=4).length+" / "+P.length}
 function garden(){const units=UNITS.map(u=>({name:u.name,ids:u.ids.filter(id=>st.scope==="all"||BYID[id].w)})).filter(u=>u.ids.length);
- $("garden").innerHTML=units.map(u=>`<div class="unit"><p>${esc(u.name)}</p><div class="cells">${u.ids.map(id=>{const x=BYID[id];return`<button class="cell l${lv(id)}${x.w?" w":""}" type="button" data-id="${esc(id)}" title="${esc(x.c+" "+x.py)}" aria-label="${esc(x.c+" "+x.py)}">${esc(x.c)}</button>`}).join("")}</div></div>`).join("");
+ $("garden").innerHTML=units.map(u=>`<div class="unit">${u.name?`<p>${esc(u.name)}</p>`:""}<div class="cells">${u.ids.map(id=>{const x=BYID[id];return`<button class="cell l${lv(id)}${x.w?" w":""}" type="button" data-id="${esc(id)}" title="${esc(x.c+" "+x.py)}" aria-label="${esc(x.c+" "+x.py)}">${esc(x.c)}</button>`}).join("")}</div></div>`).join("");
  $("garden").querySelectorAll(".cell").forEach(b=>b.onclick=()=>{if(marking){markKnown(b.dataset.id,lv(b.dataset.id)<5);return}if(pos>=queue.length){queue=[b.dataset.id];pos=0;total=1}else{queue.splice(busy?pos+1:pos,0,b.dataset.id);total=queue.length}if(!busy)render()})}
-function start(data){load(data);$("nAll").textContent=new Set(CARDS.map(x=>x.c)).size;$("oAll").textContent=`全部识字表（${new Set(CARDS.map(x=>x.c)).size}字）`;$("oWrite").textContent=`只练写字表（${new Set(CARDS.filter(x=>x.w).map(x=>x.c)).size}字）`;$("scope").value=st.scope;if(![10,20,25,30].includes(+st.size))st.size=20;$("size").value=String(st.size);$("size").onchange=e=>{st.size=+e.target.value;save();buildRound()};$("scope").onchange=e=>{st.scope=e.target.value;save();buildRound()};$("newRound").onclick=buildRound;$("markMode").onclick=()=>setMarking(!marking);
+function start(data){load(data);$("nAll").textContent=new Set(CARDS.map(x=>x.c)).size;$("oAll").textContent=`全部识字表（${new Set(CARDS.map(x=>x.c)).size}字）`;$("oWrite").textContent=`只练写字表（${new Set(CARDS.filter(x=>x.w).map(x=>x.c)).size}字）`;$("scope").value=st.scope;if(![10,20,25,30].includes(+st.size))st.size=20;$("size").value=String(st.size);$("size").onchange=e=>{st.size=+e.target.value;save();buildRound()};$("scope").onchange=e=>{st.scope=e.target.value;save();buildRound()};$("newRound").onclick=buildRound;$("homoRound").onclick=buildHomo;$("polyRound").onclick=buildPoly;$("simRound").onclick=buildSim;$("markMode").onclick=()=>setMarking(!marking);
  let armed=false;$("reset").onclick=()=>{if(!armed){armed=true;$("confirm").hidden=false;return}st={p:{},stars:0,day:today(),scope:st.scope,size:st.size};save();armed=false;$("confirm").hidden=true;buildRound()};
  window.claude?.hot?.snapshot?.(()=>st);buildRound()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
